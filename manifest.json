@@ -1,5 +1,5 @@
 {
-  "name": "weather — your Solid pod",
+  "name": "weather \u2014 your Solid pod",
   "short_name": "weather",
   "description": "Current conditions + forecast for your saved places (Open-Meteo, no API key).",
   "start_url": "./",
@@ -8,6 +8,14 @@
   "background_color": "#eaf3ff",
   "theme_color": "#2f80ed",
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "handles": [
+    "geo"
   ]
 }

@@ -12,6 +12,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 
 let CFG = { places: [], unit: 'celsius' }
 const LS = 'weather.cfg.v1'
+// Inbound geo intent (e.g. a pin shared from maps) → add it as a place, once.
+let PENDING_GEO = (() => { const i = window.intent && window.intent.receive && window.intent.receive(); if (i && i.type === 'geo') { const g = i.value.split(',').map(Number); if (g.length === 2 && !isNaN(g[0])) return { name: 'Shared location', lat: g[0], lon: g[1] } } return null })()
 
 function loadLocal() { try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && Array.isArray(d.places)) CFG = { places: d.places, unit: d.unit || 'celsius' } } catch { /* none */ } }
 async function loadPod() { try { const r = await authFetch(CONFIG, { headers: { Accept: 'application/ld+json' } }); if (r.ok) { const d = await r.json(); if (Array.isArray(d.places)) CFG = { places: d.places, unit: d.unit || CFG.unit } } } catch { /* none */ } }
@@ -56,6 +58,7 @@ function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = do
 async function render() {
   loadLocal()
   if (loggedIn()) await loadPod()
+  if (PENDING_GEO) { CFG.places.push(PENDING_GEO); PENDING_GEO = null; await save() }
   document.getElementById('unit').textContent = CFG.unit === 'celsius' ? '°C' : '°F'
   appEl.innerHTML = `
     <div class="add card">
